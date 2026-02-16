@@ -1,24 +1,27 @@
-import { co, z } from "jazz-tools";
+import { co, z, Group } from "jazz-tools";
 
-export const Band = co.map({
-    name: z.string(), // Zod primitive type
+export const Canvas = co.map({
+	name: z.string(),
+	offsetX: z.number(),
+	offsetY: z.number(),
+	scale: z.number(),
 });
 
-export const Festival = co.list(Band);
+export const CanvasList = co.list(Canvas);
 
-export const JazzFestAccountRoot = co.map({
-    myFestival: Festival,
+export const CanvasAccountRoot = co.map({
+	canvases: co.optional(CanvasList),
 });
 
-export const JazzFestAccount = co
-    .account({
-        root: JazzFestAccountRoot,
-        profile: co.profile(),
-    })
-    .withMigration((account) => {
-        if (!account.$jazz.has("root")) {
-            account.$jazz.set("root", {
-                myFestival: [],
-            });
-        }
-    });
+export const CanvasAccount = co
+	.account({
+		root: CanvasAccountRoot,
+		profile: co.profile(),
+	})
+	.withMigration((account) => {
+		if (!account.$jazz.has("root")) {
+			account.$jazz.set("root", {
+				canvases: [],
+			});
+		}
+	});
